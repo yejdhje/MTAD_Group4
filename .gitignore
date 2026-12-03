@@ -1,0 +1,7 @@
+/build/
+/.vscode/launch.json
+/.vscode/settings.json
+/.vs/
+CMakeUserPresets.json
+stlinkgdbserver_log.txt
+*.log

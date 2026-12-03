@@ -1,0 +1,94 @@
+LedTest 腳位總表
+板卡：NUCLEO-L476RG（STM32L476RGTx）
+專案：LedTest.ioc / CMake / STM32Cube HAL
+
+一、八顆 1027 震動馬達模組
+編號  位置（穿戴者視角）  訊號腳  Arduino  ST Morpho  PWM
+M1    上背左外側         PA6     D12      CN10-13    TIM3_CH1
+M2    上背左內側         PA7     D11      CN10-15    TIM3_CH2
+M3    上背右內側         PB0     A3       CN7-34     TIM3_CH3
+M4    上背右外側         PB1     —        CN10-24    TIM3_CH4
+M5    手腕上方           PB6     D10      CN10-17    TIM4_CH1
+M6    前臂中段           PB7     —        CN7-21     TIM4_CH2
+M7    手肘下方           PB8     D15      CN10-3     TIM4_CH3
+M8    上臂外側           PB9     D14      CN10-5     TIM4_CH4
+
+模組 IN／SIG 各接對應訊號腳，訊號電平為 3.3 V。
+八顆模組 VCC 並聯至外部穩壓 5 V，GND 與外部電源負極、Nucleo 共地。
+TIM3、TIM4 輸入時鐘均為 80 MHz。PSC = 79、ARR = 999，PWM 為 1 kHz。
+
+二、HC-05（ZS-040 六腳底板）
+HC-05 腳位  對接 Nucleo
+STATE        留空
+RXD          PA9 / D8 / CN10-21（USART1_TX）
+TXD          PA10 / D2 / CN10-33（USART1_RX）
+GND          GND，例如 CN7-20，與馬達電源共地
+VCC          穩定 +5 V。USB 供電桌測時，可用 Nucleo 的 +5V（CN7-18）供藍牙模組
+EN           一般通訊模式留空
+
+此 ZS-040 底板標示 VCC 供電 3.6–6 V、UART 訊號 3.3 V。
+USART1 使用 9600 / 8N1 / 無流量控制，HC-05 的資料模式鮑率需相同。
+
+三、板載功能與保留腳位
+腳位    位置           專案用途
+PA2     CN10-35 / D1   USART2_TX，預設走板載 ST-LINK Virtual COM Port
+PA3     CN10-37 / D0   USART2_RX，預設走板載 ST-LINK Virtual COM Port
+PA5     CN10-11 / D13  LD2 綠燈，表示馬達輸出中
+PA13    CN7-13         SWDIO，板載 ST-LINK 除錯
+PA14    CN7-15         SWCLK，板載 ST-LINK 除錯
+PB3     CN10-31 / D3   板載 SWO 訊號保留
+PC13    CN7-23         B1 藍色使用者按鈕，原型未指派操作
+PC14    CN7-25         LSE OSC32_IN，板卡時鐘腳保留
+PC15    CN7-27         LSE OSC32_OUT，板卡時鐘腳保留
+PH0     CN7-29         HSE OSC_IN，板卡時鐘腳保留
+PH1     CN7-31         HSE OSC_OUT，板卡時鐘腳保留
+NRST    CN7-14         板卡重置
+
+USART2（USB 虛擬串列埠）：115200 / 8N1 / 無流量控制。
+PA2／PA3 預設接到板載 ST-LINK。如變更板上焊橋，外部 D0／D1 路由可能不同。
+目前系統時鐘來源為內部 HSI 搭配 PLL。
+
+四、供電重點
+桌測：Nucleo 走 ST-LINK USB，JP5 保持 U5V。HC-05 使用適合底板的穩壓 5 V。
+外接電池：電池組先經穩壓，再將 5.0 V 分接到 Nucleo 的 E5V（CN7-6）與馬達配電。
+JP5 切到 E5V（2–3），移除 JP1 跳線。要插 USB 除錯時先開外部電源，再接 USB。
+E5V 輸入規格為 4.75–5.25 V，馬達正極從外部穩壓器直接分接。
+
+五、完整 ST Morpho 排針（USB 在上，CN7 在左、CN10 在右）
+排   CN7（奇數／偶數）                    CN10（奇數／偶數）
+01   01 PC10  / 02 PC11                01 PC9   / 02 PC8
+02   03 PC12  / 04 PD2                 03 PB8   / 04 PC6
+03   05 VDD   / 06 E5V                 05 PB9   / 06 PC5
+04   07 BOOT0 / 08 GND                 07 AVDD  / 08 U5V
+05   09 NC    / 10 NC                  09 GND   / 10 NC
+06   11 NC    / 12 IOREF               11 PA5   / 12 PA12
+07   13 PA13  / 14 RESET               13 PA6   / 14 PA11
+08   15 PA14  / 16 +3.3V               15 PA7   / 16 PB12
+09   17 PA15  / 18 +5V                 17 PB6   / 18 PB11
+10   19 GND   / 20 GND                 19 PC7   / 20 GND
+11   21 PB7   / 22 GND                 21 PA9   / 22 PB2
+12   23 PC13  / 24 VIN                 23 PA8   / 24 PB1
+13   25 PC14  / 26 NC                  25 PB10  / 26 PB15
+14   27 PC15  / 28 PA0                 27 PB4   / 28 PB14
+15   29 PH0   / 30 PA1                 29 PB5   / 30 PB13
+16   31 PH1   / 32 PA4                 31 PB3   / 32 AGND
+17   33 VBAT  / 34 PB0                 33 PA10  / 34 PC4
+18   35 PC2   / 36 PC1 或 PB9         35 PA2   / 36 NC
+19   37 PC3   / 38 PC0 或 PB8         37 PA3   / 38 NC
+
+CN7 奇數腳靠板邊、偶數腳靠板中央。CN10 奇數腳靠板中央、偶數腳靠板邊。
+CN7-36、CN7-38 的訊號依板卡焊橋配置而定。NC 為未連接。
+
+六、串列指令
+?      回覆 K
+1–8    M1～M8 個別震動
+T      上背、手臂依序逐顆測試一次
+C      手臂 M5～M8 重疊爬行效果
+a–d    手臂 M5～M8 個別擦碰效果
+X      停止所有效果
+
+來源
+ST UM1724，第 22–23、36、53–54、62 頁
+https://www.st.com/resource/en/user_manual/dm00105823.pdf
+ST STM32L476RG 資料表
+https://www.st.com/resource/en/datasheet/stm32l476rg.pdf
